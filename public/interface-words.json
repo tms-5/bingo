@@ -189,66 +189,66 @@
     "word": "Gemini",
     "color": "#ffd700",
     "image": "/img-interface/gemini.png",
-    "number": 31
+    "number": 32
   },
   {
     "word": "Fiscalização da leticia",
     "color": "#0b5fff",
     "image": "/img-interface/fiscalizacao-da-leticia.jpg",
-    "number": 32
+    "number": 33
   },
   {
     "word": "Dex",
     "color": "#008000",
     "image": "/img-interface/dex.png",
-    "number": 33
+    "number": 34
   },
   {
     "word": "Radar de bugs",
     "color": "#ff0000",
     "image": "/img-interface/radar-de-bugs.jpg",
-    "number": 34
+    "number": 35
   },
   {
     "word": "Teams",
     "color": "#008000",
     "image": "/img-interface/teams.png",
-    "number": 35
+    "number": 36
   },
   {
     "word": "Clib",
     "color": "#0b5fff",
     "image": "/img-interface/clib.png",
-    "number": 36
+    "number": 37
   },
   {
     "word": "Interface core",
     "color": "#f2f2f2",
     "image": "/img-interface/interface.png",
-    "number": 37
+    "number": 38
   },
   {
     "word": "Finado slack",
     "color": "#0b5fff",
     "image": "/img-interface/slack.png",
-    "number": 38
+    "number": 39
   },
   {
     "word": "Deploy na sexta",
     "color": "#008000",
     "image": "/img-interface/deploy-na-sexta.jpg",
-    "number": 39
+    "number": 40
   },
   {
     "word": "Murta",
     "color": "#008000",
     "image": "/img-interface/murta.jpg",
-    "number": 39
+    "number": 41
   },
   {
     "word": "Git rebase",
     "color": "#008000",
     "image": "/img-interface/rebase.jpg",
-    "number": 40
+    "number": 42
   }
 ]
