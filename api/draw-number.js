@@ -1,7 +1,6 @@
-import { connectToDatabase } from './mongodb.js';
+import { query } from './db.js';
 
 export default async function handler(req, res) {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -20,33 +19,29 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'ID da sala e número são obrigatórios' });
     }
 
-    const { db } = await connectToDatabase();
-    
-    const room = await db.collection('rooms').findOne({ room_id });
-    
+    const roomResult = await query('SELECT * FROM rooms WHERE room_id = $1 LIMIT 1', [room_id]);
+    const room = roomResult.rows[0];
+
     if (!room) {
       return res.status(404).json({ error: 'Sala não encontrada' });
     }
 
-    const drawn_numbers = room.drawn_numbers || [];
-    
+    const drawn_numbers = [...(room.drawn_numbers || [])];
+
     if (drawn_numbers.includes(number)) {
       return res.status(400).json({ error: 'Número já foi sorteado' });
     }
 
     drawn_numbers.push(number);
 
-    await db.collection('rooms').updateOne(
-      { room_id },
-      { 
-        $set: { 
-          drawn_numbers,
-          status: 'playing',
-        } 
-      }
+    await query(
+      `UPDATE rooms
+       SET drawn_numbers = $1::jsonb, status = 'playing'
+       WHERE room_id = $2`,
+      [JSON.stringify(drawn_numbers), room_id]
     );
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       success: true,
       drawn_numbers,
       number,
@@ -56,4 +51,3 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Erro ao sortear número' });
   }
 }
-

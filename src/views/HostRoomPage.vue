@@ -258,7 +258,15 @@ export default {
 
     const sessionData = verification.session;
     this.room_id = this.$route.params.room_id || sessionData.room_id;
-    this.password = this.$route.query.password || sessionData.password;
+    this.password = sessionData.password || '';
+
+    // Remove senha da URL se veio por query string antiga
+    if (this.$route.query.password) {
+      this.$router.replace({
+        name: 'HostRoom',
+        params: { room_id: this.room_id },
+      });
+    }
     this.room_name = verification.room?.room_name || sessionData.room_name;
     
     // Atualiza sessão com dados mais recentes
@@ -596,9 +604,10 @@ export default {
 
 <style scoped>
 .host-room-page {
-  padding: 20px;
-  max-width: 1400px;
+  padding: 0;
+  max-width: 960px;
   margin: 0 auto;
+  color: var(--ink);
 }
 
 .room-header {
@@ -612,13 +621,21 @@ export default {
 }
 
 .btn-secondary {
-  padding: 8px 16px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0;
   cursor: pointer;
   margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.btn-secondary:hover {
+  border-color: var(--lilac);
+  color: var(--lilac);
 }
 
 .host-container {
@@ -629,10 +646,11 @@ export default {
 
 .draw-section {
   grid-column: 1 / -1;
-  background: #ffffff1f;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--bg-elevated);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
   text-align: center;
 }
 
@@ -725,7 +743,7 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 0;
   min-width: 100px;
   min-height: 120px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
@@ -765,10 +783,10 @@ export default {
 
 .btn-view-all {
   padding: 10px 20px;
-  background: var(--bingo-blue-200);
+  background: var(--lilac);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
@@ -777,7 +795,7 @@ export default {
 }
 
 .btn-view-all:hover {
-  background: var(--bingo-blue-300);
+  background: var(--lilac-deep);
 }
 
 .all-numbers-modal {
@@ -833,7 +851,7 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 15px;
-  border-radius: 12px;
+  border-radius: 0;
   min-height: 140px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   color: #fff;
@@ -867,13 +885,15 @@ export default {
 }
 
 .btn-draw {
-  padding: 20px 40px;
-  font-size: 24px;
+  padding: 12px 20px;
+  font-size: 13px;
   font-weight: 700;
-  background: linear-gradient(180deg, #7fc5ff 0%, #2e99f1 100%);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--lilac);
   color: white;
-  border: none;
-  border-radius: 12px;
+  border: 1px solid var(--lilac);
+  border-radius: 0;
   cursor: pointer;
   margin-top: 20px;
   box-shadow: 0 4px 15px rgba(46, 153, 241, 0.4);
@@ -881,8 +901,9 @@ export default {
 }
 
 .btn-draw:hover:not(:disabled) {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(46, 153, 241, 0.6);
+  background: var(--lilac-deep);
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-draw:disabled {
@@ -897,23 +918,25 @@ export default {
 }
 
 .results-section {
-  background: #ffffff1f;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--bg-elevated);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .players-section {
-  background: #ffffff1f;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--bg-elevated);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .no-claims {
   text-align: center;
   padding: 40px;
-  color: #999;
+  color: var(--muted);
 }
 
 .claims-list {
@@ -929,19 +952,19 @@ export default {
   align-items: center;
   gap: 15px;
   padding: 15px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  border-left: 4px solid #ddd;
+  background: var(--bg);
+  border-radius: 0;
+  border-left: 3px solid var(--line);
 }
 
 .claim-item.valid {
-  border-left-color: #4caf50;
+  border-left-color: var(--lilac);
   background: var(--background-success);
   color: var(--text-success);
 }
 
 .claim-item.invalid {
-  border-left-color: #f44336;
+  border-left-color: var(--lilac-soft);
   background: var(--background-danger);
   color: var(--text-danger);
 }
@@ -971,7 +994,7 @@ export default {
   padding: 15px;
   background: var(--background-warning);
   color: var(--text-warning);
-  border-radius: 12px;
+  border-radius: 0;
   margin: 20px 0;
 }
 
@@ -992,17 +1015,17 @@ export default {
   font-size: 18px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   cursor: pointer;
 }
 
 .btn-continue {
-  background: #4caf50;
+  background: var(--lilac);
   color: white;
 }
 
 .btn-new-game {
-  background: var(--bingo-blue-200);
+  background: var(--lilac);
   color: white;
 }
 
@@ -1018,7 +1041,7 @@ export default {
   align-items: center;
   padding: 15px;
   background: var(--hover-navbar);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .player-item.winner {
@@ -1038,7 +1061,7 @@ export default {
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--bingo-blue-200);
+  border: 1px solid var(--lilac);
 }
 
 .player-name {
@@ -1053,7 +1076,7 @@ export default {
 
 .player-status {
   font-size: 14px;
-  color: #666;
+  color: var(--muted);
 }
 
 .btn-remove-user {
@@ -1070,48 +1093,53 @@ export default {
 }
 
 .btn-remove-user:hover {
-  background: rgba(220, 53, 69, 0.2);
+  background: var(--bg-soft);
 }
 
 .end-game-section {
   margin-top: 30px;
   padding-top: 20px;
-  border-top: 2px solid #ddd;
+  border-top: 1px solid var(--line);
 }
 
 .btn-restart-game {
   width: 100%;
-  padding: 15px;
-  font-size: 18px;
+  padding: 12px;
+  font-size: 12px;
   font-weight: 600;
-  background: #ff9800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--ink);
   color: white;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.3s;
   margin-bottom: 15px;
 }
 
 .btn-restart-game:hover {
-  background: #f57c00;
+  background: var(--lilac);
+  border-color: var(--lilac);
 }
 
 .btn-end-game {
   width: 100%;
-  padding: 15px;
-  font-size: 18px;
+  padding: 12px;
+  font-size: 12px;
   font-weight: 600;
-  background: #f44336;
-  color: white;
-  border: none;
-  border-radius: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid #e8c4d0;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.3s;
 }
 
 .btn-end-game:hover {
-  background: #d32f2f;
+  background: var(--background-danger);
 }
 
 .modal-overlay {
@@ -1131,7 +1159,7 @@ export default {
   background: var(--background-color);
   color: var(--text-color);
   padding: 30px;
-  border-radius: 12px;
+  border-radius: 0;
   text-align: center;
   max-width: 500px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -1143,7 +1171,7 @@ export default {
 }
 
 .warning-text {
-  color: #f44336;
+  color: var(--lilac-deep);
   font-weight: 600;
   margin: 15px 0;
 }
@@ -1157,28 +1185,30 @@ export default {
 
 .btn-cancel {
   padding: 12px 24px;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .btn-confirm-end {
   padding: 12px 24px;
-  background: #f44336;
+  background: var(--ink);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-confirm-end:hover {
-  background: #d32f2f;
+  background: var(--lilac-deep);
 }
 
 .loading-overlay {
@@ -1198,7 +1228,7 @@ export default {
   width: 50px;
   height: 50px;
   border: 4px solid #f3f3f3;
-  border-top: 4px solid var(--bingo-blue-200);
+  border-top: 3px solid var(--lilac);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

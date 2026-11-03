@@ -1,7 +1,6 @@
-import { connectToDatabase } from './mongodb.js';
+import { query } from './db.js';
 
 export default async function handler(req, res) {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -20,27 +19,27 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'ID da sala, ID do usuário e avatar são obrigatórios' });
     }
 
-    // Valida que o avatar está no range válido (1-33)
     if (avatar < 1 || avatar > 33) {
       return res.status(400).json({ error: 'Avatar inválido. Deve estar entre 1 e 33' });
     }
 
-    const { db } = await connectToDatabase();
-    
-    // Verifica se o usuário existe
-    const user = await db.collection('users').findOne({ user_id, room_id });
-    
-    if (!user) {
+    const userResult = await query(
+      'SELECT * FROM users WHERE user_id = $1 AND room_id = $2 LIMIT 1',
+      [user_id, room_id]
+    );
+
+    if (!userResult.rows[0]) {
       return res.status(404).json({ error: 'Usuário não encontrado' });
     }
 
-    // Atualiza o avatar
-    await db.collection('users').updateOne(
-      { user_id, room_id },
-      { $set: { avatar, last_seen: new Date() } }
+    await query(
+      `UPDATE users
+       SET avatar = $1, last_seen = NOW()
+       WHERE user_id = $2 AND room_id = $3`,
+      [avatar, user_id, room_id]
     );
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       success: true,
       avatar,
     });
@@ -49,4 +48,3 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Erro ao atualizar avatar' });
   }
 }
-

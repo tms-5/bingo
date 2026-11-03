@@ -1,7 +1,6 @@
-import { connectToDatabase } from './mongodb.js';
+import { query } from './db.js';
 
 export default async function handler(req, res) {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -20,11 +19,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'ID da sala, senha e nome do usuário são obrigatórios' });
     }
 
-    const { db } = await connectToDatabase();
-    
-    // Verifica se a sala existe e a senha está correta
-    const room = await db.collection('rooms').findOne({ room_id });
-    
+    const roomResult = await query('SELECT * FROM rooms WHERE room_id = $1 LIMIT 1', [room_id]);
+    const room = roomResult.rows[0];
+
     if (!room) {
       return res.status(404).json({ error: 'Sala não encontrada' });
     }
@@ -33,94 +30,65 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Senha incorreta' });
     }
 
-    // Verifica se já existe um usuário com esse nome nessa sala
-    // Usa índice único para garantir que não haja duplicatas
-    let existingUser = await db.collection('users').findOne({ 
-      room_id, 
-      user_name 
-    });
-
+    const existingResult = await query(
+      'SELECT * FROM users WHERE room_id = $1 AND user_name = $2 LIMIT 1',
+      [room_id, user_name]
+    );
+    let existingUser = existingResult.rows[0];
     let user_id;
-    let cards = [];
 
     if (existingUser) {
-      // Usuário já existe, usa o user_id existente e recupera cartelas
       user_id = existingUser.user_id;
-      cards = existingUser.cards || [];
-      
-      // Atualiza last_seen e avatar (se fornecido)
-      const updateData = { last_seen: new Date() };
+      const updates = [new Date(), user_id, room_id];
+      let sql = 'UPDATE users SET last_seen = $1';
       if (avatar && avatar != 1) {
-        updateData.avatar = avatar;
+        sql += ', avatar = $4';
+        updates.push(avatar);
       }
-      await db.collection('users').updateOne(
-        { user_id, room_id },
-        { $set: updateData }
-      );
+      sql += ' WHERE user_id = $2 AND room_id = $3';
+      await query(sql, updates);
     } else {
-      // Verifica novamente antes de criar (para evitar race conditions)
-      const duplicateCheck = await db.collection('users').findOne({ 
-        room_id, 
-        user_name 
-      });
-      
-      if (duplicateCheck) {
-        // Se foi criado entre a primeira verificação e agora, usa o existente
-        user_id = duplicateCheck.user_id;
-        cards = duplicateCheck.cards || [];
-        
-        await db.collection('users').updateOne(
-          { user_id, room_id },
-          { $set: { last_seen: new Date() } }
-        );
-      } else {
-        // Cria novo usuário
-        user_id = Math.random().toString(36).substring(2, 12);
-        
-        const user = {
-          user_id,
-          room_id,
-          user_name,
-          avatar: (avatar && avatar != 1) ? avatar : Math.floor(Math.random() * 33) + 1, // Avatar aleatório se não fornecido ou se for 1 (padrão)
-          cards: [], // Array de cartelas do usuário
-          has_bingo: false,
-          bingo_claimed_at: null,
-          is_winner: false,
-          created_at: new Date(),
-          last_seen: new Date(),
-        };
+      user_id = Math.random().toString(36).substring(2, 12);
+      const finalAvatar = (avatar && avatar != 1) ? avatar : Math.floor(Math.random() * 33) + 1;
 
-        try {
-          await db.collection('users').insertOne(user);
-        } catch (insertError) {
-          // Se der erro de duplicata (E11000), busca o usuário existente
-          if (insertError.code === 11000) {
-            const existing = await db.collection('users').findOne({ 
-              room_id, 
-              user_name 
-            });
-            if (existing) {
-              user_id = existing.user_id;
-              cards = existing.cards || [];
-              await db.collection('users').updateOne(
-                { user_id, room_id },
-                { $set: { last_seen: new Date() } }
-              );
-            } else {
-              throw insertError;
-            }
+      try {
+        await query(
+          `INSERT INTO users (
+            user_id, room_id, user_name, avatar, cards,
+            has_bingo, bingo_claimed_at, is_winner, invalid_bingo_count,
+            created_at, last_seen
+          ) VALUES ($1,$2,$3,$4,'[]'::jsonb,FALSE,NULL,FALSE,0,NOW(),NOW())`,
+          [user_id, room_id, user_name, finalAvatar]
+        );
+      } catch (insertError) {
+        if (insertError.code === '23505') {
+          const again = await query(
+            'SELECT * FROM users WHERE room_id = $1 AND user_name = $2 LIMIT 1',
+            [room_id, user_name]
+          );
+          if (again.rows[0]) {
+            user_id = again.rows[0].user_id;
+            await query(
+              'UPDATE users SET last_seen = NOW() WHERE user_id = $1 AND room_id = $2',
+              [user_id, room_id]
+            );
           } else {
             throw insertError;
           }
+        } else {
+          throw insertError;
         }
       }
     }
 
-    // Busca o avatar atual do usuário
-    const finalUser = await db.collection('users').findOne({ user_id, room_id });
-    
-    return res.status(200).json({ 
-      success: true, 
+    const finalUserResult = await query(
+      'SELECT * FROM users WHERE user_id = $1 AND room_id = $2 LIMIT 1',
+      [user_id, room_id]
+    );
+    const finalUser = finalUserResult.rows[0];
+
+    return res.status(200).json({
+      success: true,
       user_id,
       room_id,
       user_name,

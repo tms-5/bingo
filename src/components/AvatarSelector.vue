@@ -217,8 +217,10 @@ export default {
 }
 
 .btn-confirm {
-  background: linear-gradient(180deg, #7fc5ff 0%, #2e99f1 100%);
+  background: var(--lilac);
+  border: 1px solid var(--lilac);
   color: white;
+  border-radius: 0;
 }
 
 .btn-confirm:disabled {
@@ -227,18 +229,20 @@ export default {
 }
 
 .btn-confirm:not(:disabled):hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+  background: var(--lilac-deep);
+  border-color: var(--lilac-deep);
 }
 
 .btn-cancel {
-  background: #6c757d;
-  color: white;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 0;
 }
 
 .btn-cancel:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+  border-color: var(--lilac);
+  color: var(--lilac);
 }
 
 /* Scrollbar styling */

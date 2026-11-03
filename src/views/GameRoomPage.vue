@@ -1,142 +1,129 @@
 <template>
   <div class="game-room-page">
-    <div class="room-header">
-      <div class="header-top">
-        <h1 class="c-blue-200 fw-700">{{ room_name }}</h1>
-        <div class="user-info">
-          <div class="avatar-container" @click="showAvatarSelector = true" title="Clique para alterar avatar">
-            <img :src="getAvatarPath(userAvatar)" :alt="`Avatar ${userAvatar}`" class="user-avatar" />
-            <span class="avatar-edit-icon">✏️</span>
-          </div>
-          <div class="user-details">
-            <p class="user-name">Jogador: {{ user_name }}</p>
-            <p class="room-id">Sala: {{ room_id }}</p>
-          </div>
+    <div class="board">
+      <div class="board-top">
+        <button type="button" class="player-btn" @click="showAvatarSelector = true" title="Alterar avatar">
+          <img :src="getAvatarPath(userAvatar)" :alt="user_name" class="player-avatar" />
+          <span class="player-meta">
+            <span class="player-label">você</span>
+            <span class="player-name">{{ user_name }}</span>
+          </span>
+        </button>
+        <div class="room-meta">
+          <span class="room-name">{{ room_name }}</span>
+          <span class="room-id">#{{ room_id }}</span>
         </div>
       </div>
-    </div>
 
-    <div v-if="loadingTheme" class="setup-container">
-      <h2>Carregando tema...</h2>
-    </div>
+      <div v-if="loadingTheme || !cardsGenerated" class="setup">
+        <span class="setup-dot"></span>
+        {{ loadingTheme ? 'carregando tema' : 'montando cartela' }}
+      </div>
 
-    <div v-else-if="!cardsGenerated" class="setup-container">
-      <h2>Gerando sua cartela...</h2>
-    </div>
-
-    <div v-else class="game-container">
-      <!-- Cartela -->
-      <div class="cards-container">
-        <div class="card-zoom-controls">
-          <!-- Controles de Troca de Cartela (Apenas antes do jogo começar) -->
-          <div v-if="drawnNumbers.length === 0 && !isWinner && !bingoClaimed" class="card-change-controls">
-            <template v-if="!hasPendingChanges">
-              <button @click="shuffleCardLocal" class="btn-secondary btn-sm">
-                🔄 Trocar Cartela
-              </button>
-            </template>
-            <template v-else>
-              <span class="pending-label">Confirmar nova cartela?</span>
-              <button @click="shuffleCardLocal" class="btn-secondary btn-sm">
-                🔄 Outra
-              </button>
-              <button @click="confirmCardChange" class="btn-success btn-sm">
-                ✅ Confirmar
-              </button>
-              <button @click="cancelCardChange" class="btn-danger btn-sm">
-                ❌ Cancelar
-              </button>
-            </template>
+      <div v-else class="board-body">
+        <aside class="rail">
+          <p class="rail-title">sorteados</p>
+          <div class="rail-list">
+            <p v-if="drawnNumbers.length === 0" class="rail-empty">aguardando</p>
+            <div
+              v-for="(num, i) in drawnNumbers"
+              :key="num"
+              class="rail-item"
+              :class="{ hot: i === drawnNumbers.length - 1 }"
+            >
+              {{ getDrawnNumberDisplay(num) }}
+            </div>
           </div>
-          <span class="zoom-label">Tamanho da cartela:</span>
-          <button type="button" class="btn-zoom" @click="cardZoom = Math.max(10, cardZoom - 10)" title="Diminuir">−</button>
-          <span class="zoom-value">{{cardZoom }}%</span>
-          <button type="button" class="btn-zoom" @click="cardZoom = Math.min(100, cardZoom + 10)" title="Aumentar">+</button>
-        </div>
-        <div class="bingo-card-wrapper" :style="{ width: `${cardZoom}%`, transformOrigin: 'top center' }">
-          <h3>Minha Cartela</h3>
-          <div class="bingo-grid">
-            <div v-for="(row, rowIndex) in card" :key="rowIndex" class="bingo-row">
-              <div v-for="(cell, colIndex) in row" :key="colIndex" class="bingo-cell" :class="{
-                marked: isMarked(cell.number, 0)
-              }" :style="{ backgroundColor: (cell && cell.color) ? cell.color : '#f0f0f0' }"
-                @click="toggleMark(cell.number, 0)">
-                <div class="cell-content">
-                  <img v-if="cell && cell.image" :src="cell.image" :alt="cell.word || 'Item'" class="cell-image" />
+        </aside>
+
+        <main class="stage">
+          <div class="stage-bar">
+            <div v-if="drawnNumbers.length === 0 && !isWinner && !bingoClaimed" class="stage-actions">
+              <template v-if="!hasPendingChanges">
+                <button type="button" class="btn-text" @click="shuffleCardLocal">trocar cartela</button>
+              </template>
+              <template v-else>
+                <span class="hint">nova?</span>
+                <button type="button" class="btn-text" @click="shuffleCardLocal">outra</button>
+                <button type="button" class="btn-fill" @click="confirmCardChange">ok</button>
+                <button type="button" class="btn-text" @click="cancelCardChange">cancelar</button>
+              </template>
+            </div>
+            <div class="zoom desktop-only">
+              <button type="button" class="btn-icon" @click="cardZoom = Math.max(70, cardZoom - 10)">−</button>
+              <span>{{ cardZoom }}</span>
+              <button type="button" class="btn-icon" @click="cardZoom = Math.min(110, cardZoom + 10)">+</button>
+            </div>
+          </div>
+
+          <div class="card-frame">
+            <div
+              class="bingo-card"
+              :style="cardScaleStyle"
+            >
+              <div class="bingo-grid">
+                <button
+                  v-for="(cell, cellIndex) in flatCard"
+                  :key="cellIndex"
+                  type="button"
+                  class="bingo-cell"
+                  :class="{ marked: isMarked(cell.number, 0) }"
+                  :style="{ background: (cell && cell.color) ? cell.color : '#d9cce8' }"
+                  @click="toggleMark(cell.number, 0)"
+                >
+                  <img
+                    v-if="cell && cell.image"
+                    :src="cell.image"
+                    :alt="cell.word || ''"
+                    class="cell-image"
+                  />
                   <span v-if="cell && cell.word" class="cell-word">{{ cell.word }}</span>
-                </div>
+                </button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Números sorteados embaixo do card -->
-      <div class="drawn-numbers-container">
-        <h3>2 Últimos Números Sorteados</h3>
-        <div class="drawn-numbers">
-          <span v-for="num in drawnNumbers" :key="num" class="drawn-number">
-            {{ getDrawnNumberDisplay(num) }}
-          </span>
-        </div>
-      </div>
+        </main>
 
-      <!-- Botão Bingo -->
-      <div class="bingo-button-container">
-        <button @click="claimBingo" :disabled="bingoClaimed || isWinner" class="btn-bingo">
-          {{ bingoClaimed ? 'Bingo Já Reivindicado' : isWinner ? 'Você Ganhou!' : 'BINGO!' }}
-        </button>
-      </div>
-
-      <!-- Resultados -->
-      <div v-if="bingoClaims.length > 0" class="results-container">
-        <h3>Resultados</h3>
-        <div class="claims-list">
-          <div v-for="(claim, index) in bingoClaims" :key="index" class="claim-item" :class="{
-            valid: claim.is_valid,
-            invalid: !claim.is_valid,
-            winner: claim.is_valid && claim.user_id === user_id
-          }">
-            <span class="claim-order">{{ index + 1 }}º</span>
-            <span class="claim-name">{{ claim.user_name }}</span>
-            <span class="claim-status">
-              {{ claim.is_valid ? '✓ Bingo Válido!' : '✗ Bingo Inválido' }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal de resultado -->
-      <div v-if="showResultModal" class="modal-overlay" @click="closeResultModal">
-        <div class="modal-content" @click.stop>
-          <h2>{{ bingoResult.is_valid ? '🎉 BINGO VÁLIDO! 🎉' : '❌ Bingo Inválido' }}</h2>
-          <p v-if="bingoResult.is_valid">
-            Parabéns! Seu bingo foi validado!
-          </p>
-          <p v-else>
-            Infelizmente seu bingo não foi válido.
-            <template v-if="!bingoClaimed">
-              Você tem mais {{ 3 - invalidBingoCount }} tentativas. Continue jogando!
-            </template>
-            <template v-else>
-              Você excedeu o número máximo de tentativas inválidas.
-            </template>
-          </p>
-          <button @click="closeResultModal" class="btn-primary">OK</button>
+        <div class="bingo-dock">
+          <button
+            type="button"
+            class="btn-bingo"
+            :class="{ won: isWinner }"
+            :disabled="bingoClaimed || isWinner || gameHasWinner"
+            @click="claimBingo"
+          >
+            {{ bingoClaimed ? 'bingo reivindicado' : isWinner ? 'você ganhou' : gameHasWinner ? 'jogo encerrado' : 'bingo!' }}
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Modal de seleção de avatar -->
+    <div v-if="showResultModal" class="modal-overlay" @click="closeResultModal">
+      <div class="modal" @click.stop>
+        <p class="modal-tag">{{ bingoResult.is_valid ? 'válido' : 'inválido' }}</p>
+        <p class="modal-title">{{ bingoResult.is_valid ? 'Bingo confirmado' : 'Bingo não valeu' }}</p>
+        <p class="modal-copy" v-if="bingoResult.is_valid">Parabéns, deu certo.</p>
+        <p class="modal-copy" v-else>
+          <template v-if="!bingoClaimed">Restam {{ 3 - invalidBingoCount }} tentativas.</template>
+          <template v-else>Sem mais tentativas.</template>
+        </p>
+        <button type="button" class="btn-fill" @click="closeResultModal">fechar</button>
+      </div>
+    </div>
+
     <div v-if="showAvatarSelector" class="modal-overlay" @click="showAvatarSelector = false">
-      <div class="modal-content avatar-modal" @click.stop>
-        <AvatarSelector :current-avatar="userAvatar" @select="handleAvatarSelect" @close="showAvatarSelector = false" />
+      <div class="modal avatar-modal" @click.stop>
+        <AvatarSelector
+          :current-avatar="userAvatar"
+          @select="handleAvatarSelect"
+          @close="showAvatarSelector = false"
+        />
       </div>
     </div>
 
-    <!-- Loading -->
     <div v-if="loading" class="loading-overlay">
-      <div class="loading-spinner"></div>
+      <span class="setup-dot"></span>
     </div>
   </div>
 </template>
@@ -176,10 +163,30 @@ export default {
       showAvatarSelector: false,
       loading: false,
       pollInterval: null,
-      cardZoom: 60,
+      cardZoom: 100,
+      isNarrow: typeof window !== 'undefined' ? window.innerWidth < 768 : true,
     };
   },
+  computed: {
+    cardCols() {
+      if (!this.card || !this.card.length || !this.card[0]) return 4;
+      return this.card[0].length;
+    },
+    flatCard() {
+      if (!this.card || !this.card.length) return [];
+      return this.card.flat();
+    },
+    cardScaleStyle() {
+      if (this.isNarrow) return {};
+      return { transform: `scale(${this.cardZoom / 100})` };
+    },
+  },
   async mounted() {
+    this._onResize = () => {
+      this.isNarrow = window.innerWidth < 768;
+    };
+    window.addEventListener('resize', this._onResize);
+    this._onResize();
     // Verifica sessão usando SessionManager
     const { SessionManager } = await import('../utils/session.js');
     const verification = await SessionManager.verifyUserSession();
@@ -391,9 +398,8 @@ export default {
     this.startPolling();
   },
   beforeUnmount() {
-    if (this.pollInterval) {
-      clearInterval(this.pollInterval);
-    }
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
+    if (this.pollInterval) clearInterval(this.pollInterval);
   },
   methods: {
     async loadRoomData() {
@@ -903,470 +909,610 @@ export default {
 
 <style scoped>
 .game-room-page {
-  padding: 20px;
-  max-width: 1200px;
+  max-width: 920px;
   margin: 0 auto;
+  color: var(--ink);
+  padding-bottom: 88px; /* espaço pro dock sticky no mobile */
 }
 
-.room-header {
-  margin-bottom: 30px;
+.board {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
 }
 
-.header-top {
+.board-top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.avatar-container {
-  position: relative;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.avatar-container:hover {
-  transform: scale(1.05);
-}
-
-.user-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--bingo-blue-200);
-}
-
-.avatar-edit-icon {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  background: var(--bingo-blue-200);
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  border: 2px solid var(--background-color);
-}
-
-.user-details {
-  text-align: left;
-}
-
-.room-id {
-  font-size: 14px;
-  color: var(--text-color);
-  opacity: 0.7;
-  margin: 0;
-}
-
-.user-name {
-  font-size: 18px;
-  color: var(--text-color);
-  font-weight: 600;
-  margin: 0 0 5px 0;
-}
-
-.avatar-modal {
-  max-width: 600px;
-  width: 90%;
-}
-
-.setup-container {
-  max-width: 400px;
-  margin: 50px auto;
-  text-align: center;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
-
-.input-field {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-  box-sizing: border-box;
-}
-
-.btn-primary {
-  padding: 12px 24px;
-  background: linear-gradient(180deg, #7fc5ff 0%, #2e99f1 100%);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cards-container {
-  display: grid;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.card-zoom-controls {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
 }
 
-.card-change-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: auto; /* Empurra o zoom para a direita */
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  border: none;
-  font-weight: 600;
-  transition: transform 0.2s;
-}
-
-.btn-sm:hover {
-  transform: translateY(-2px);
-}
-
-.btn-secondary {
-  background: #6c757d;
-  color: white;
-}
-
-.btn-success {
-  background: #28a745;
-  color: white;
-}
-
-.btn-danger {
-  background: #dc3545;
-  color: white;
-}
-
-.pending-label {
-  font-size: 14px;
-  color: var(--text-color);
-  font-weight: 600;
-}
-
-.zoom-label {
-  color: var(--text-color);
-  font-size: 14px;
-}
-
-.btn-zoom {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 2px solid var(--bingo-blue-200);
-  background: var(--background-color);
-  color: var(--text-color);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
+.player-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-}
-
-.btn-zoom:hover {
-  background: var(--bingo-blue-200);
-  color: white;
-}
-
-.zoom-value {
-  min-width: 3.5em;
-  color: var(--text-color);
-  font-size: 14px;
-}
-
-.bingo-card-wrapper {
-  background: rgba(255, 255, 255, 0.215);
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  justify-self: center;
-}
-
-.bingo-card-wrapper h3 {
-  text-align: center;
-  margin-bottom: 15px;
-  color: var(--text-color);
-}
-
-.bingo-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.bingo-row {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 4), 1fr);
-  gap: 20px;
-  max-width: 100%;
-}
-
-.bingo-cell {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 600;
-  width: 100%;
-  box-sizing: border-box;
-  height: 100%;
-}
-
-.bingo-cell:hover {
-  transform: scale(1.05);
-  border-color: var(--bingo-blue-200);
-}
-
-.bingo-cell.marked {
-  opacity: 0.5;
-  background-color: rgba(0, 0, 0, 0.3) !important;
-  text-decoration: line-through;
-}
-
-.bingo-cell.center {
-  background-color: #f0f0f0 !important;
-  font-weight: 700;
-  color: #666;
-}
-
-.cell-content {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
   gap: 8px;
+  padding: 3px 10px 3px 3px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
 }
 
-.cell-image {
-  width: 50%;
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-  flex-shrink: 0;
+.player-btn:hover { border-color: var(--lilac); }
+
+.player-avatar {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
   display: block;
 }
 
-.cell-word {
-  font-size: 16px;
-  font-weight: 700;
-  color: white;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-  text-align: center;
-  line-height: 1.3;
+.player-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.player-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lilac);
+  font-weight: 600;
+}
+
+.player-name {
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.room-name {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--lilac);
+}
+
+.setup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.setup-dot {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line);
+  border-top-color: var(--lilac);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* ===== mobile-first: cartela em destaque ===== */
+.board-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.rail {
+  order: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.rail-title {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.rail-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rail-item {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 100%;
   word-break: break-word;
 }
 
-.drawn-numbers-container {
-  margin: 30px 0;
-  text-align: center;
+.rail-item.hot {
+  border-color: var(--lilac);
+  background: var(--bg-soft);
+  color: var(--lilac-deep);
 }
 
-.drawn-numbers {
+.stage {
+  order: 2;
+  padding: 8px;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 15px;
 }
 
-.drawn-number {
-  padding: 10px 15px;
-  background: var(--bingo-blue-200);
-  color: white;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 18px;
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.bingo-button-container {
-  text-align: center;
-  margin: 30px 0;
-}
+.hint { font-size: 12px; color: var(--muted); }
 
-.btn-bingo {
-  padding: 20px 60px;
-  font-size: 32px;
-  font-weight: 700;
-  background: linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 100%);
-  color: white;
-  border: none;
-  border-radius: 12px;
+.desktop-only { display: none; }
+
+.btn-text,
+.btn-fill,
+.btn-icon {
+  font: inherit;
+  border-radius: 0;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
-  transition: all 0.3s;
+}
+
+.btn-text {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.btn-text:hover {
+  border-color: var(--lilac);
+  color: var(--lilac);
+}
+
+.btn-fill {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--lilac);
+  border: 1px solid var(--lilac);
+  color: #fff;
+}
+
+.btn-fill:hover {
+  background: var(--lilac-deep);
+  border-color: var(--lilac-deep);
+}
+
+.zoom {
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.btn-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.btn-icon:hover {
+  border-color: var(--lilac);
+  color: var(--lilac);
+}
+
+.card-frame {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.bingo-card {
+  width: 100%;
+  max-width: 100%;
+  transform-origin: top center;
+  background: var(--bg);
+  padding: 6px;
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.bingo-grid {
+  display: grid;
+  /* mobile: 2 colunas */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.bingo-cell {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto !important; /* sobrescreve CSS global antigo */
+  min-width: 0 !important;
+  max-width: 100%;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(22, 18, 31, 0.1) !important;
+  border-radius: 10px !important;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.1;
+  background-image: none !important;
+  box-shadow: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: transform 0.1s, box-shadow 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.bingo-cell:active {
+  transform: scale(0.96);
+}
+
+.bingo-cell:hover {
+  border-color: var(--lilac) !important;
+  box-shadow: 0 2px 8px rgba(123, 94, 167, 0.15);
+}
+
+.bingo-cell.marked {
+  filter: grayscale(0.8) brightness(0.65);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  position: relative;
+  opacity: 0.2;
+}
+
+.cell-image {
+  width: auto;
+  max-width: 48%;
+  max-height: 48%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 1;
+}
+
+.cell-word {
+  font-size: clamp(10px, 3.2vw, 14px);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  text-align: center;
+  line-height: 1.15;
+  word-break: break-word;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-width: 100%;
+  padding: 0 2px;
+}
+
+/* tablet: 3 colunas */
+@media (min-width: 600px) {
+  .bingo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cell-word {
+    font-size: clamp(9px, 2.2vw, 12px);
+  }
+}
+
+/* desktop / telas maiores: 4 colunas */
+@media (min-width: 900px) {
+  .bingo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cell-word {
+    font-size: clamp(9px, 1.4vw, 12px);
+  }
+}
+
+.results {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.results ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.results li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.results li b {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--muted);
+}
+
+.results li em {
+  font-style: normal;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.results li.valid em { color: var(--lilac-deep); }
+.results li.invalid em { color: var(--muted); }
+.results li.mine {
+  border-color: var(--lilac);
+  background: var(--bg-soft);
+}
+
+.bingo-dock {
+  order: 3;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+  pointer-events: none;
+}
+
+.bingo-dock .btn-bingo {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--lilac);
+  background: var(--lilac);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(90, 63, 134, 0.28);
 }
 
 .btn-bingo:hover:not(:disabled) {
-  transform: scale(1.05);
-  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+  background: var(--lilac-deep);
+  border-color: var(--lilac-deep);
+}
+
+.btn-bingo.won {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .btn-bingo:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
-}
-
-.results-container {
-  margin-top: 30px;
-  padding: 20px;
-  background: #f5f5f5;
-  border-radius: 12px;
-}
-
-.results-container h3 {
-  text-align: center;
-  color: var(--text-secondary);
-}
-
-.claims-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.claim-item {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 15px;
-  background: white;
-  border-radius: 8px;
-  border-left: 4px solid #ddd;
-}
-
-.claim-item.valid {
-  border-left-color: #4caf50;
-  background: var(--background-success);
-  color: var(--text-success);
-}
-
-.claim-item.invalid {
-  border-left-color: #f44336;
-  background: var(--background-danger);
-  color: var(--text-danger);
-}
-
-.claim-item.winner {
-  border-left-color: #ffd700;
-  background: #fff9c4;
-  font-weight: 700;
-}
-
-.claim-order {
-  font-weight: 700;
-  font-size: 18px;
-  min-width: 40px;
-}
-
-.claim-name {
-  flex: 1;
-  font-weight: 600;
-  text-align: justify;
-}
-
-.claim-status {
-  font-weight: 600;
+  box-shadow: none;
 }
 
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  inset: 0;
+  background: rgba(22, 18, 31, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  padding: 16px;
 }
 
-.modal-content {
-  background: var(--background-color);
-  color: var(--text-color);
-  padding: 40px;
-  border-radius: 12px;
-  text-align: center;
-  max-width: 500px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  padding: 20px 16px;
+  width: 100%;
+  max-width: 340px;
+  color: var(--ink);
 }
 
-.modal-content h2,
-.modal-content p {
-  color: var(--text-color);
+.modal-tag {
+  margin: 0 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lilac);
+  font-weight: 600;
 }
 
-.modal-content h2 {
-  margin-bottom: 20px;
-  font-size: 28px;
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.modal-copy {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.avatar-modal {
+  max-width: 520px;
+  padding: 12px;
 }
 
 .loading-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.8);
+  inset: 0;
+  background: rgba(246, 242, 251, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 999;
 }
 
-.loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid var(--bingo-blue-200);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
 @keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
-@media (max-width: 900px) {
-  .bingo-row {
-    grid-template-columns: repeat(2, 1fr);
+/* desktop: rail lateral + zoom */
+@media (min-width: 768px) {
+  .game-room-page {
+    padding-bottom: 24px;
+  }
+
+  .board-body {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .rail {
+    order: unset;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    padding: 12px;
+  }
+
+  .rail-list {
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .stage {
+    order: unset;
+    grid-column: 2;
+    grid-row: 1;
+    padding: 14px;
+  }
+
+  .desktop-only {
+    display: inline-flex;
+  }
+
+  .card-frame {
+    display: flex;
+    justify-content: center;
+  }
+
+  .bingo-card {
+    width: min(100%, 520px);
+  }
+
+  .bingo-dock {
+    order: unset;
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0 14px 14px;
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  .bingo-dock .btn-bingo {
+    max-width: 280px;
+    margin: 0 auto;
+    box-shadow: none;
   }
 }
 </style>

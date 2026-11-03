@@ -111,6 +111,6 @@ app.all('/api/update-avatar', vercelHandler(updateAvatar));
 
 app.listen(PORT, () => {
   console.log(`🚀 Servidor API rodando em http://localhost:${PORT}`);
-  
-  console.log(`📝 MONGODB_URI: ${process.env.MONGODB_URI ? 'Configurada ✓' : 'NÃO CONFIGURADA ✗'}`);
+  const hasDb = !!(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+  console.log(`📝 DATABASE_URL (Postgres): ${hasDb ? 'Configurada ✓' : 'NÃO CONFIGURADA ✗'}`);
 });

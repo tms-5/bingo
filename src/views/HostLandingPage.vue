@@ -1,29 +1,29 @@
 <template>
-  <div class="host-landing">
-    <h1 class="page-title">Host</h1>
-    <p class="page-subtitle">Escolha uma opção</p>
-    <div class="host-options">
-      <router-link to="/create-room" class="host-option card-create">
-        <span class="option-icon">➕</span>
-        <span class="option-label">Criar nova sala</span>
+  <div class="ui-page">
+    <h1 class="ui-title">Host</h1>
+    <p class="ui-sub">Crie uma sala ou volte a uma existente.</p>
+
+    <div class="options">
+      <router-link to="/create-room" class="option">
+        <span class="option-kicker">nova</span>
+        <strong>Criar sala</strong>
+        <span class="option-hint">tema, cartela e senhas</span>
       </router-link>
+
       <router-link
         v-if="hasHostSession"
         :to="`/host-room/${hostSession.room_id}`"
-        class="host-option card-return"
+        class="option"
       >
-        <span class="option-icon">🎮</span>
-        <span class="option-label">Voltar à minha sala</span>
-        <span class="option-hint">Sala {{ hostSession.room_id }}</span>
+        <span class="option-kicker">continuar</span>
+        <strong>Voltar à sala</strong>
+        <span class="option-hint">#{{ hostSession.room_id }}</span>
       </router-link>
-      <router-link
-        v-else
-        to="/host-login"
-        class="host-option card-return"
-      >
-        <span class="option-icon">🔑</span>
-        <span class="option-label">Entrar em sala existente</span>
-        <span class="option-hint">ID e senha do host</span>
+
+      <router-link v-else to="/host-login" class="option">
+        <span class="option-kicker">existente</span>
+        <strong>Entrar como host</strong>
+        <span class="option-hint">ID + senha de admin</span>
       </router-link>
     </div>
   </div>
@@ -35,9 +35,7 @@ import { SessionManager } from '../utils/session.js';
 export default {
   name: 'HostLandingPage',
   data() {
-    return {
-      hostSession: null,
-    };
+    return { hostSession: null };
   },
   computed: {
     hasHostSession() {
@@ -51,60 +49,41 @@ export default {
 </script>
 
 <style scoped>
-.host-landing {
-  padding: 40px 20px;
-  max-width: 500px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.page-title {
-  color: var(--text-color);
-  font-size: 28px;
-  margin-bottom: 8px;
-}
-
-.page-subtitle {
-  color: var(--text-secondary, #666);
-  margin-bottom: 32px;
-}
-
-.host-options {
+.options {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
-.host-option {
+.option {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 24px;
-  border-radius: 12px;
+  gap: 4px;
+  padding: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
   text-decoration: none;
-  color: var(--text-color);
-  background: var(--background-color);
-  border: 2px solid var(--bingo-blue-200);
-  transition: background 0.2s, transform 0.2s;
+  color: var(--ink);
 }
 
-.host-option:hover {
-  background: rgba(46, 153, 241, 0.1);
-  transform: translateY(-2px);
+.option:hover {
+  border-color: var(--lilac);
 }
 
-.option-icon {
-  font-size: 32px;
-}
-
-.option-label {
+.option-kicker {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lilac);
   font-weight: 600;
-  font-size: 18px;
+}
+
+.option strong {
+  font-size: 14px;
 }
 
 .option-hint {
-  font-size: 14px;
-  opacity: 0.8;
+  font-size: 12px;
+  color: var(--muted);
 }
 </style>
