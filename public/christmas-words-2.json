@@ -78,7 +78,7 @@
     "number": 13
   },
   {
-    "word": "Ceia",
+    "word": "Peru",
     "color": "#D2691E",
     "image": "https://cdn-icons-png.flaticon.com/512/8732/8732445.png",
     "number": 14
@@ -122,7 +122,7 @@
   {
     "word": "Feriado",
     "color": "#DAA520",
-    "image": "https://cdn-icons-png.flaticon.com/512/4727/4727365.png",
+    "image": "https://cdn-icons-png.flaticon.com/512/1351/1351171.png",
     "number": 21
   },
   {
@@ -186,99 +186,201 @@
     "number": 31
   },
   {
-    "word": "Pool Natalino",
-    "image": "/img/pool-natal.png",
-    "color": "#FFDAB9",
+    "word": "Biscoito",
+    "color": "#ff9595",
+    "image": "https://cdn-icons-png.flaticon.com/512/3753/3753480.png",
     "number": 32
   },
   {
-    "word": "Yoshi Natalino",
-    "image": "/img/yoshi-natal.png",
-    "color": "#FFDAB9",
+    "word": "Igreja",
+    "color": "#DAA520",
+    "image": "https://cdn-icons-png.flaticon.com/512/2300/2300618.png",
     "number": 33
   },
   {
-    "word": "Yone Natalino",
-    "image": "/img/yone-natal.jpg",
-    "color": "#FFDAB9",
+    "word": "Celebração",
+    "color": "#f39c12",
+    "image": "https://cdn-icons-png.flaticon.com/512/5641/5641968.png",
     "number": 34
   },
   {
-    "word": "Lorde Natalino",
-    "color": "#FFDAB9",
-    "image": "/img/lorde-natal.png",
+    "word": "Ano novo",
+    "color": "#f5b041",
+    "image": "https://cdn-icons-png.flaticon.com/512/6284/6284948.png",
     "number": 35
   },
   {
-    "word": "Berna Natalino",
-    "color": "#FFDAB9",
-    "image": "/img/berna-natalino.png",
+    "word": "Anjo",
+    "color": "#b0e0e6",
+    "image": "https://cdn-icons-png.flaticon.com/512/643/643943.png",
     "number": 36
   },
   {
-    "word": "Edu Natalino",
-    "color": "#FFDAB9",
-    "image": "/img/edu-natalino.png",
+    "word": "Pijama",
+    "color": "#ff7675",
+    "image": "https://cdn-icons-png.flaticon.com/512/13441/13441602.png",
     "number": 37
   },
   {
-    "word": "Henrique Natalino",
-    "color": "#FFDAB9",
-    "image": "/img/henrique-natalino.png",
+    "word": "Ceia",
+    "color": "#e67e22",
+    "image": "https://cdn-icons-png.flaticon.com/512/3750/3750859.png",
     "number": 38
   },
   {
-    "word": "João Natalino",
-    "color": "#FFDAB9",
-    "image": "/img/joao-natalino.png",
+    "word": "Cartão de natal",
+    "color": "#78e08f",
+    "image": "https://cdn-icons-png.flaticon.com/512/13371/13371265.png",
     "number": 39
   },
   {
-    "word": "Josy Natalina",
-    "color": "#FFDAB9",
-    "image": "/img/josy-natalina.png",
+    "word": "Saco de presentes",
+    "color": "#eb4d4b",
+    "image": "https://cdn-icons-png.flaticon.com/512/3247/3247605.png",
     "number": 40
   },
   {
-    "word": "Lara Natalina",
-    "color": "#FFDAB9",
-    "image": "/img/lara-natalina.png",
+    "word": "Presépio",
+    "color": "#f6b93b",
+    "image": "https://cdn-icons-png.flaticon.com/512/3730/3730654.png",
     "number": 41
   },
   {
-    "word": "Luh Natalina",
-    "color": "#FFDAB9",
-    "image": "/img/luh-natalina.png",
+    "word": "Músicas de natal",
+    "color": "#6a89cc",
+    "image": "https://cdn-icons-png.flaticon.com/512/2336/2336073.png",
     "number": 42
   },
   {
-    "word": "Luna Natalina",
-    "color": "#FFDAB9",
-    "image": "/img/luna-natalina.png",
+    "word": "Quebra nozes",
+    "color": "#b71540",
+    "image": "https://cdn-icons-png.flaticon.com/512/9047/9047803.png",
     "number": 43
   },
   {
-    "word": "Nine Natalina",
-    "color": "#FFDAB9",
-    "image": "/img/nine-natalina.png",
+    "word": "Filmes de natal",
+    "color": "#82ccdd",
+    "image": "https://cdn-icons-png.flaticon.com/512/2336/2336245.png",
     "number": 44
   },
   {
-    "word": "Pedro Natalino",
+    "word": "Pool Natalino",
+    "image": "/natal-do-caos/pool.png",
     "color": "#FFDAB9",
-    "image": "/img/pedro-natalino.png",
     "number": 45
   },
   {
-    "word": "Thales Natalino",
+    "word": "Yoshi Natalino",
+    "image": "/natal-do-caos/yoshi.png",
     "color": "#FFDAB9",
-    "image": "/img/thales-natalino.png",
     "number": 46
   },
   {
-    "word": "Thami Natalina",
+    "word": "Yone Natalino",
+    "image": "/natal-do-caos/yone.jpg",
     "color": "#FFDAB9",
-    "image": "/img/thami-natalina.png",
     "number": 47
+  },
+  {
+    "word": "Lorde Natalino",
+    "image": "/natal-do-caos/lorde.png",
+    "color": "#FFDAB9",
+    "number": 48
+  },
+  {
+    "word": "Berna Natalino",
+    "image": "/natal-do-caos/berna.png",
+    "color": "#FFDAB9",
+    "number": 49
+  },
+  {
+    "word": "Edu Natalino",
+    "image": "/natal-do-caos/edu.png",
+    "color": "#FFDAB9",
+    "number": 50
+  },
+  {
+    "word": "Henrique Natalino",
+    "image": "/natal-do-caos/rique.png",
+    "color": "#FFDAB9",
+    "number": 51
+  },
+  {
+    "word": "João Natalino",
+    "image": "/natal-do-caos/joao.png",
+    "color": "#FFDAB9",
+    "number": 52
+  },
+  {
+    "word": "Josy Natalina",
+    "image": "/natal-do-caos/josy.png",
+    "color": "#FFDAB9",
+    "number": 53
+  },
+  {
+    "word": "Lara Natalina",
+    "image": "/natal-do-caos/lara.png",
+    "color": "#FFDAB9",
+    "number": 54
+  },
+  {
+    "word": "Luh Natalina",
+    "image": "/natal-do-caos/lucelia.png",
+    "color": "#FFDAB9",
+    "number": 55
+  },
+  {
+    "word": "Luna Natalina",
+    "image": "/natal-do-caos/luna.png",
+    "color": "#FFDAB9",
+    "number": 56
+  },
+  {
+    "word": "Nine Natalina",
+    "image": "/natal-do-caos/nine.png",
+    "color": "#FFDAB9",
+    "number": 57
+  },
+  {
+    "word": "Peu Natalino",
+    "image": "/natal-do-caos/peu.png",
+    "color": "#FFDAB9",
+    "number": 58
+  },
+  {
+    "word": "Thales Natalino",
+    "image": "/natal-do-caos/thales.png",
+    "color": "#FFDAB9",
+    "number": 59
+  },
+  {
+    "word": "Thami Natalina",
+    "image": "/natal-do-caos/thami.png",
+    "color": "#FFDAB9",
+    "number": 60
+  },
+  {
+    "word": "Leo Natalino",
+    "image": "/natal-do-caos/leo.png",
+    "color": "#FFDAB9",
+    "number": 61
+  },
+  {
+    "word": "Lucas Natalino",
+    "image": "/natal-do-caos/lucas.png",
+    "color": "#FFDAB9",
+    "number": 62
+  },
+  {
+    "word": "Aline Natalina",
+    "image": "/natal-do-caos/aline.png",
+    "color": "#FFDAB9",
+    "number": 63
+  },
+  {
+    "word": "Henrique natural",
+    "image": "https://cdn-icons-png.flaticon.com/512/2242/2242537.png",
+    "color": "#88ad72",
+    "number": 64
   }
 ]

@@ -93,7 +93,6 @@ body {
 
 #app.app-shell,
 .app-shell {
-  max-width: 960px;
   margin: 0 auto;
   padding: 64px 12px 32px;
   text-align: left;
@@ -283,6 +282,13 @@ body.dark-mode .ui-btn-primary:hover:not(:disabled) {
 
   .no-print {
     display: none !important;
+  }
+
+  .app-shell {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: auto !important;
   }
 }
 </style>

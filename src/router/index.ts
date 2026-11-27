@@ -18,7 +18,7 @@ const routes: Array<RouteRecordRaw> = [
   { path: '/game/:room_id', component: GameRoom, name: 'GameRoom' },
   { path: '/host-room/:room_id', component: HostRoom, name: 'HostRoom' },
   { path: '/virtual-card', component: VirtualCard },
-  { path: '/card', component: CardPage, name: 'CardPage' },
+  { path: '/card', component: CardPage, name: 'CardPage', alias: '/cards' },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 

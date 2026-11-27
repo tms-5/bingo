@@ -20,6 +20,16 @@ export const themes = [
     id: 'birthday',
     name: 'Aniversário',
     path: '/birthday-words.json',
+  },
+  {
+    id: 'natal-do-caos',
+    name: 'Natal do Caos',
+    path: '/christmas-words-2.json',
+  },
+  {
+    id: 'confra-et',
+    name: 'Confra ET',
+    path: '/christmas-words-3.json',
   }
 ];
 

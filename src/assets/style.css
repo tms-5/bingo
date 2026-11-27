@@ -91,12 +91,9 @@ button {
 
   .bingo-instructions,
   .bing-text,
-  button, h1,
+  button,
   nav {
     display: none;
-  }
-  .bingo-card {
-    zoom: 0.8;
   }
 }
 

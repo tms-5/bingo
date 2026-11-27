@@ -49,14 +49,25 @@
         </div>
       </div>
     </div>
-    <div class="bingo-cards">
-      <bingo-card 
-        v-for="(card, index) in bingoCards" 
-        :key="index" 
-        :words="card" 
-        :items="items"
-        :theme="selectedTheme"
-      ></bingo-card>
+    <div class="bingo-cards-container">
+      <div 
+        v-for="(page, pageIdx) in cardPages" 
+        :key="pageIdx" 
+        class="bingo-print-page"
+      >
+        <div class="page-indicator no-print" v-if="cardPages.length > 1">
+          Folha {{ pageIdx + 1 }} de {{ cardPages.length }} ({{ page.length }} {{ page.length === 1 ? 'cartela' : 'cartelas' }})
+        </div>
+        <div class="page-grid">
+          <bingo-card 
+            v-for="(card, cardIdx) in page" 
+            :key="cardIdx" 
+            :words="card" 
+            :items="items"
+            :theme="selectedTheme"
+          ></bingo-card>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -77,6 +88,15 @@ export default {
       bingoCards: [],
       loading: false,
     };
+  },
+  computed: {
+    cardPages() {
+      const pages = [];
+      for (let i = 0; i < this.bingoCards.length; i += 4) {
+        pages.push(this.bingoCards.slice(i, i + 4));
+      }
+      return pages;
+    },
   },
   async mounted() {
     await this.loadTheme();
@@ -232,17 +252,40 @@ button:active {
   color: white;
 }
 
-.bingo-cards {
-  display: grid;
-  gap: 30px;
+.bingo-cards-container {
   margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
-/* Estilos de impressão */
+.bingo-print-page {
+  background: var(--bg-elevated, #fff);
+  border: 1px dashed var(--line, #ddd);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.page-indicator {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #666);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* Estilos de impressão - exatamente 4 cartelas por página A4 (1/4 da folha cada) */
 @media print {
   @page {
-    margin: 20px;
-    size: A4 landscape;
+    margin: 8mm;
+    size: A4 portrait;
   }
 
   * {
@@ -251,7 +294,9 @@ button:active {
     color-adjust: exact !important;
   }
 
-  body {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: white !important;
   }
 
@@ -260,36 +305,79 @@ button:active {
   }
 
   .card-page {
-    padding: 0;
-    margin: 0;
-    max-width: 100%;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
     background: white !important;
   }
 
-  .bingo-cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    page-break-inside: avoid;
-    margin: 0;
-    padding: 10px;
+  .bingo-cards-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
     background: white !important;
   }
 
-  .bingo-card {
-    page-break-inside: avoid;
-    break-inside: avoid;
-    width: 100%;
-    height: auto;
-    margin: 10px;
-    padding: 15px;
+  /* Cada página de impressão ocupa a folha A4 e quebra a página a cada 4 cartelas */
+  .bingo-print-page {
+    width: 100% !important;
+    height: 279mm !important;
+    max-height: 279mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: white !important;
+    box-sizing: border-box !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: hidden !important;
+  }
+
+  .bingo-print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  /* Grade 2x2 para acomodar até 4 cartelas por página */
+  .page-grid {
+    width: 100% !important;
+    height: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: 1fr 1fr !important;
+    gap: 4mm !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Cada cartela ocupa exatamente 1/4 da página */
+  :deep(.bingo-card) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 137mm !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 6px 8px;
+    border: 1.5px solid #000;
+    border-radius: 4px;
     box-shadow: none;
-    border: 2px solid #000;
-    background: white !important;
+    background: white;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    zoom: 1 !important;
   }
 
   /* Preserva as cores originais das células */
-  .bingo-cell {
+  :deep(.bingo-cell) {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
