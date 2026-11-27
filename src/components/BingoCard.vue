@@ -582,8 +582,8 @@ export default {
   .bingo-card-image {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    max-height: 48% !important;
-    max-width: 85% !important;
+    max-height: 65% !important;
+    max-width: 95% !important;
     object-fit: contain !important;
     margin-bottom: 8px !important;
     flex-shrink: 0 !important;
